@@ -29,10 +29,7 @@ body{
  width:125px;height:125px;object-fit:contain;
  border-radius:28px;animation:appear 1.2s ease both;
 }
-.splash-title{
- color:#f3d990;font-size:29px;font-weight:bold;
- margin-top:22px;animation:appear 1.5s ease both;
-}
+.splash-title{color:#f3d990;font-size:29px;font-weight:bold;margin-top:22px}
 .splash-sub{color:#d4e6dc;font-size:13px;letter-spacing:2px;margin-top:12px}
 .splash-star{color:#d9bd75;font-size:25px;margin-bottom:25px;letter-spacing:8px}
 .loader{width:100px;height:3px;background:#ffffff30;border-radius:10px;margin-top:35px;overflow:hidden}
@@ -40,7 +37,10 @@ body{
 @keyframes appear{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes loading{from{transform:translateX(-100%)}to{transform:translateX(230%)}}
 
-main{max-width:430px;margin:auto;padding:55px 24px 30px;text-align:center}
+main{
+ max-width:430px;margin:auto;
+ padding:55px 24px 30px;text-align:center;
+}
 .logo{width:105px;height:105px;object-fit:contain;border-radius:24px}
 h1{color:#f3dc9b;font-size:30px;margin:20px 0 0}
 .subtitle{color:#d5e7df;font-size:14px;line-height:1.7;margin:12px 0 28px}
@@ -51,20 +51,37 @@ h1{color:#f3dc9b;font-size:30px;margin:20px 0 0}
 .secondary{color:#f3dfaa;background:#ffffff0c;border:1px solid #d7bd7955}
 .footer{margin-top:35px;color:#a9c9bc;font-size:11px;line-height:1.8}
 
-/* Status internet */
 .connection{
  position:fixed;top:12px;left:50%;
  transform:translateX(-50%) translateY(-80px);
- z-index:20;width:calc(100% - 32px);
- max-width:390px;padding:13px 16px;
- border-radius:12px;text-align:center;
- font-size:13px;font-weight:bold;
- box-shadow:0 5px 20px #0004;
+ z-index:20;width:calc(100% - 32px);max-width:390px;
+ padding:13px 16px;border-radius:12px;text-align:center;
+ font-size:13px;font-weight:bold;box-shadow:0 5px 20px #0004;
  transition:transform .35s ease;
 }
 .connection.show{transform:translateX(-50%) translateY(0)}
 .connection.online{background:#d9f6e5;color:#12643d}
 .connection.offline{background:#ffe2dc;color:#9a3024}
+
+/* Halaman offline */
+#offlinePage{
+ display:none;min-height:100vh;
+ align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;
+ padding:30px 24px;
+ background:radial-gradient(circle at top,#176d55,#063b30 65%,#021b17);
+}
+#offlinePage.active{display:flex}
+.offline-icon{font-size:75px;color:#e6cc83;margin-bottom:20px}
+#offlinePage h2{color:#f3dc9b;font-size:26px;margin:0 0 15px}
+#offlinePage p{color:#d5e7df;font-size:14px;line-height:1.8;max-width:330px}
+.offline-note{
+ border:1px solid #d7bd7955;background:#ffffff0b;
+ padding:16px;border-radius:15px;margin:20px 0;
+ color:#f2e8c9;font-size:13px;line-height:1.7;
+ max-width:350px;
+}
+.retry{color:#123b2e;background:linear-gradient(135deg,#f3dc9b,#c9a653)}
 </style>
 </head>
 
@@ -80,7 +97,7 @@ h1{color:#f3dc9b;font-size:30px;margin:20px 0 0}
  <div class="loader"></div>
 </div>
 
-<main>
+<main id="homePage">
  <div class="splash-star">✦ ۞ ✦</div>
  <img src="./icon-192.png" class="logo" alt="Logo Sahabat Muslim">
  <h1>Sahabat Muslim</h1>
@@ -88,50 +105,72 @@ h1{color:#f3dc9b;font-size:30px;margin:20px 0 0}
   Teman Ibadah Sehari-hari<br>
   Menemani langkahmu mendekat kepada Allah.
  </p>
-
  <div class="quote">
   <strong>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</strong>
   Mulailah hari dengan mengingat Allah,
   dan jadikan setiap langkah bernilai ibadah.
  </div>
-
  <a class="btn primary" href="https://sahabatmuslim5.blogspot.com/">
   ☪ Buka Sahabat Muslim
  </a>
-
  <button class="btn secondary" id="installBtn" hidden>
   ↓ Pasang Aplikasi
  </button>
-
  <div class="footer">
   بِسْمِ اللَّهِ<br>
   Sahabat Muslim · Teman Ibadah Sehari-hari
  </div>
 </main>
 
+<section id="offlinePage">
+ <div class="offline-icon">☾</div>
+ <div class="splash-star">✦ ۞ ✦</div>
+ <h2>Koneksi Terputus</h2>
+ <p>
+  Sepertinya perangkatmu sedang tidak terhubung ke internet.
+  Jangan khawatir, mari sambungkan kembali.
+ </p>
+ <div class="offline-note">
+  Beberapa fitur Sahabat Muslim memerlukan koneksi internet
+  agar dapat digunakan dengan baik.
+ </div>
+ <button class="btn retry" id="retryBtn">
+  ↻ Coba Hubungkan Kembali
+ </button>
+ <div class="footer">Sahabat Muslim · Teman Ibadah Sehari-hari</div>
+</section>
+
 <script>
 let deferredPrompt;
 const installBtn=document.getElementById("installBtn");
 const connection=document.getElementById("connection");
+const homePage=document.getElementById("homePage");
+const offlinePage=document.getElementById("offlinePage");
+const splash=document.getElementById("splash");
+
 let connectionTimer;
 
 function showConnection(message,type){
  connection.textContent=message;
  connection.className="connection show "+type;
  clearTimeout(connectionTimer);
-
  if(type==="online"){
   connectionTimer=setTimeout(()=>{
    connection.classList.remove("show");
-  },3500);
+  },3000);
  }
 }
 
-function updateConnection(){
+function updatePage(){
  if(navigator.onLine){
+  offlinePage.classList.remove("active");
+  homePage.style.display="block";
   showConnection("✓ Internet tersambung","online");
  }else{
-  showConnection("⚠ Internet terputus. Beberapa fitur tidak tersedia.","offline");
+  offlinePage.classList.add("active");
+  homePage.style.display="none";
+  splash.classList.add("hide");
+  showConnection("⚠ Internet terputus","offline");
  }
 }
 
@@ -141,19 +180,28 @@ window.addEventListener("load",()=>{
    .catch(error=>console.log("SW:",error));
  }
 
- setTimeout(()=>{
-  document.getElementById("splash").classList.add("hide");
- },2200);
+ updatePage();
 
- updateConnection();
+ if(navigator.onLine){
+  setTimeout(()=>{
+   splash.classList.add("hide");
+  },2200);
+ }
 });
 
 window.addEventListener("online",()=>{
- showConnection("✓ Internet kembali tersambung","online");
+ updatePage();
 });
 
 window.addEventListener("offline",()=>{
- showConnection("⚠ Internet terputus. Periksa koneksi Anda.","offline");
+ updatePage();
+});
+
+document.getElementById("retryBtn").addEventListener("click",()=>{
+ updatePage();
+ if(navigator.onLine){
+  showConnection("✓ Internet kembali tersambung","online");
+ }
 });
 
 window.addEventListener("beforeinstallprompt",event=>{
