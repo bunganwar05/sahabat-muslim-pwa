@@ -4,116 +4,164 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#075b46">
-  <meta name="description" content="Sahabat Muslim - teman ibadah sehari-hari">
+  <meta name="theme-color" content="#063b30">
+  <meta name="description" content="Sahabat Muslim - Teman ibadah sehari-hari.">
   <title>Sahabat Muslim</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="https://sahabatmuslim5.blogspot.com/favicon.ico">
+  <link rel="icon" href="./icon-192.png">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
       font-family: Arial, sans-serif;
-      color: #fff8df;
-      text-align: center;
-      background: linear-gradient(145deg,#063b30,#087b5b);
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 25%, #176d55 0%, transparent 42%),
+        linear-gradient(160deg, #063b30, #021f1a);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
     }
-    main { max-width: 420px; width: 100%; }
-    .symbol { font-size: 64px; margin-bottom: 12px; }
-    h1 { font-size: 32px; margin: 8px 0; }
-    p { line-height: 1.7; color: #d7eadf; }
-    a, button {
+    .app {
+      width: 100%;
+      max-width: 430px;
+      text-align: center;
+    }
+    .ornament {
+      color: #d8bd75;
+      font-size: 27px;
+      letter-spacing: 8px;
+      margin-bottom: 24px;
+    }
+    .logo {
+      width: 116px;
+      height: 116px;
+      object-fit: contain;
+      border-radius: 28px;
+      box-shadow: 0 10px 35px #0005;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: 31px;
+      letter-spacing: .5px;
+      margin: 0;
+      color: #f4df9c;
+    }
+    .subtitle {
+      color: #d5e7df;
+      font-size: 14px;
+      margin: 12px 0 28px;
+      line-height: 1.7;
+    }
+    .quote {
+      border: 1px solid #c9aa6255;
+      background: #ffffff0b;
+      border-radius: 18px;
+      padding: 20px 16px;
+      margin: 0 0 28px;
+      line-height: 1.7;
+      color: #f2e8c9;
+      font-size: 14px;
+    }
+    .quote strong {
+      display: block;
+      color: #e8cc7d;
+      margin-bottom: 7px;
+    }
+    .btn {
       display: block;
       width: 100%;
-      margin-top: 16px;
-      padding: 17px 22px;
       border: 0;
-      border-radius: 30px;
-      color: #173c2e;
-      background: #e8c66b;
-      text-decoration: none;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 13px;
       font-size: 16px;
       font-weight: bold;
+      text-decoration: none;
       cursor: pointer;
     }
-    button {
-      color: #fff8df;
-      background: transparent;
-      border: 1px solid #e8c66b;
+    .primary {
+      color: #123b2e;
+      background: linear-gradient(135deg, #f3dc9b, #c9a653);
+      box-shadow: 0 7px 22px #0003;
     }
-    small { display:block; margin-top:22px; color:#c4d9ce; }
-    #installStatus { font-size: 13px; }
+    .secondary {
+      color: #f3dfaa;
+      background: #ffffff0c;
+      border: 1px solid #d7bd7955;
+    }
+    .footer {
+      margin-top: 35px;
+      color: #a9c9bc;
+      font-size: 11px;
+      line-height: 1.8;
+    }
   </style>
 </head>
 <body>
-  <main>
-    <div class="symbol">🕌</div>
-    <h1>Sahabat Muslim</h1>
-    <p>Teman ibadah sehari-hari. Akses Al-Qur'an, jadwal salat, tasbih, doa, dan arah kiblat.</p>
+  <main class="app">
+    <div class="ornament">✦ ۞ ✦</div>
 
-    <a href="https://sahabatmuslim5.blogspot.com/">
-      BUKA SAHABAT MUSLIM
+    <img class="logo"
+      src="./icon-192.png"
+      alt="Logo Sahabat Muslim">
+
+    <h1>Sahabat Muslim</h1>
+    <p class="subtitle">
+      Teman Ibadah Sehari-hari<br>
+      Menemani langkahmu mendekat kepada Allah.
+    </p>
+
+    <div class="quote">
+      <strong>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</strong>
+      Mulailah hari dengan mengingat Allah,
+      dan jadikan setiap langkah bernilai ibadah.
+    </div>
+
+    <a class="btn primary"
+      href="https://sahabatmuslim5.blogspot.com/">
+      ☪ Buka Sahabat Muslim
     </a>
 
-    <button id="installButton" hidden>
-      PASANG APLIKASI
+    <button class="btn secondary" id="installBtn" hidden>
+      ↓ Pasang Aplikasi
     </button>
 
-    <p id="installStatus" aria-live="polite"></p>
-    <small>Semoga setiap langkah menjadi berkah.</small>
+    <div class="footer">
+      بِسْمِ اللَّهِ<br>
+      Sahabat Muslim · Teman Ibadah Sehari-hari
+    </div>
   </main>
 
   <script>
+    let deferredPrompt;
+    const installBtn = document.getElementById("installBtn");
+
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
+      window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js")
-          .then(function () {
-            console.log("Service worker berhasil diaktifkan.");
-          })
-          .catch(function (error) {
-            console.error("Service worker gagal:", error);
-          });
+          .catch(error => console.log("SW:", error));
       });
     }
 
-    let installPrompt = null;
-    const installButton = document.getElementById("installButton");
-    const installStatus = document.getElementById("installStatus");
-
-    window.addEventListener("beforeinstallprompt", function (event) {
+    window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault();
-      installPrompt = event;
-      installButton.hidden = false;
+      deferredPrompt = event;
+      installBtn.hidden = false;
     });
 
-    installButton.addEventListener("click", async function () {
-      if (!installPrompt) {
-        installStatus.textContent =
-          "Jika tombol pemasangan belum tersedia, gunakan menu browser lalu pilih Tambahkan ke layar utama.";
-        return;
-      }
-
-      installPrompt.prompt();
-      const result = await installPrompt.userChoice;
-
-      if (result.outcome === "accepted") {
-        installStatus.textContent = "Permintaan pemasangan diterima.";
-      } else {
-        installStatus.textContent = "Pemasangan belum dilakukan.";
-      }
-
-      installPrompt = null;
-      installButton.hidden = true;
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.hidden = true;
     });
 
-    window.addEventListener("appinstalled", function () {
-      installStatus.textContent = "Sahabat Muslim berhasil dipasang.";
-      installButton.hidden = true;
+    window.addEventListener("appinstalled", () => {
+      installBtn.hidden = true;
     });
   </script>
 </body>
