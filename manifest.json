@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "Sahabat Muslim",
+  "short_name": "Sahabat Muslim",
+  "description": "Teman ibadah sehari-hari",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#063b30",
+  "theme_color": "#075b46",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "https://sahabatmuslim5.blogspot.com/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
