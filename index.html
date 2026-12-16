@@ -7,7 +7,8 @@
   <meta name="theme-color" content="#075b46">
   <meta name="description" content="Sahabat Muslim - teman ibadah sehari-hari">
   <title>Sahabat Muslim</title>
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="https://sahabatmuslim5.blogspot.com/favicon.ico">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -22,21 +23,31 @@
       text-align: center;
       background: linear-gradient(145deg,#063b30,#087b5b);
     }
-    main { max-width: 420px; }
+    main { max-width: 420px; width: 100%; }
     .symbol { font-size: 64px; margin-bottom: 12px; }
     h1 { font-size: 32px; margin: 8px 0; }
     p { line-height: 1.7; color: #d7eadf; }
-    a {
+    a, button {
       display: block;
-      margin-top: 26px;
+      width: 100%;
+      margin-top: 16px;
       padding: 17px 22px;
+      border: 0;
       border-radius: 30px;
       color: #173c2e;
       background: #e8c66b;
       text-decoration: none;
+      font-size: 16px;
       font-weight: bold;
+      cursor: pointer;
+    }
+    button {
+      color: #fff8df;
+      background: transparent;
+      border: 1px solid #e8c66b;
     }
     small { display:block; margin-top:22px; color:#c4d9ce; }
+    #installStatus { font-size: 13px; }
   </style>
 </head>
 <body>
@@ -44,10 +55,66 @@
     <div class="symbol">🕌</div>
     <h1>Sahabat Muslim</h1>
     <p>Teman ibadah sehari-hari. Akses Al-Qur'an, jadwal salat, tasbih, doa, dan arah kiblat.</p>
-    <a href="https://sahabatmuslim5.blogspot.com/" target="_blank" rel="noopener">
+
+    <a href="https://sahabatmuslim5.blogspot.com/">
       BUKA SAHABAT MUSLIM
     </a>
+
+    <button id="installButton" hidden>
+      PASANG APLIKASI
+    </button>
+
+    <p id="installStatus" aria-live="polite"></p>
     <small>Semoga setiap langkah menjadi berkah.</small>
   </main>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js")
+          .then(function () {
+            console.log("Service worker berhasil diaktifkan.");
+          })
+          .catch(function (error) {
+            console.error("Service worker gagal:", error);
+          });
+      });
+    }
+
+    let installPrompt = null;
+    const installButton = document.getElementById("installButton");
+    const installStatus = document.getElementById("installStatus");
+
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+
+    installButton.addEventListener("click", async function () {
+      if (!installPrompt) {
+        installStatus.textContent =
+          "Jika tombol pemasangan belum tersedia, gunakan menu browser lalu pilih Tambahkan ke layar utama.";
+        return;
+      }
+
+      installPrompt.prompt();
+      const result = await installPrompt.userChoice;
+
+      if (result.outcome === "accepted") {
+        installStatus.textContent = "Permintaan pemasangan diterima.";
+      } else {
+        installStatus.textContent = "Pemasangan belum dilakukan.";
+      }
+
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", function () {
+      installStatus.textContent = "Sahabat Muslim berhasil dipasang.";
+      installButton.hidden = true;
+    });
+  </script>
 </body>
 </html>
